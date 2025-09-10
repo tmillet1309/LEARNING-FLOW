@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Learning Tracker</title>
+<style>
+ body {font-family: Arial, sans-serif; background:#111827; color:#e5e7eb; margin:0; padding:1rem;}
+ h1 {text-align:center;}
+ .container {max-width:700px; margin:0 auto;}
+ .section {margin-top:1rem; padding:1rem; background:#1f2937; border-radius:8px;}
+ label {display:block; margin-top:.5rem;}
+ input, select {width:100%; padding:.5rem; margin-top:.25rem; border-radius:6px; border:1px solid #374151; background:#0f172a; color:#e5e7eb;}
+ button {margin-top:1rem; padding:.5rem 1rem; border:none; border-radius:6px; cursor:pointer; background:#22d3ee; color:#0f172a; font-weight:bold;}
+ table {width:100%; border-collapse:collapse; margin-top:1rem;}
+ th, td {padding:.5rem; border-bottom:1px solid #374151;}
+ .stage {padding:.2rem .5rem; border-radius:4px; font-size:.85rem;}
+ .todo {background:#f59e0b33;}
+ .doing {background:#3b82f633;}
+ .done {background:#10b98133;}
+</style>
+</head>
+<body>
+<h1>📚 Simple Learning Tracker</h1>
+<div class="container">
+ <div class="section">
+  <label>Topic</label>
+  <input id="topic" placeholder="e.g., Inhibitory learning model" />
+  <label>Stage</label>
+  <select id="stage">
+    <option value="todo">Need to Learn</option>
+    <option value="doing">Currently Learning</option>
+    <option value="done">Learned</option>
+  </select>
+  <label>Estimated Effort (hours)</label>
+  <input id="effort" type="number" placeholder="e.g., 5" />
+  <button id="addBtn">Add</button>
+ </div>
+ <div class="section">
+  <table>
+   <thead>
+    <tr><th>Topic</th><th>Stage</th><th>Effort</th><th>Actions</th></tr>
+   </thead>
+   <tbody id="list"></tbody>
+  </table>
+ </div>
+</div>
+<script>
+ let items = JSON.parse(localStorage.getItem('learningTracker')||'[]');
+ const list = document.getElementById('list');
+ function save(){localStorage.setItem('learningTracker',JSON.stringify(items));}
+ function render(){
+   list.innerHTML='';
+   items.forEach((it,i)=>{
+     const tr=document.createElement('tr');
+     tr.innerHTML=`<td>${it.topic}</td>
+       <td><span class="stage ${it.stage}">${stageLabel(it.stage)}</span></td>
+       <td>${it.effort||''}</td>
+       <td><button onclick="move(${i})">Next</button> <button onclick="del(${i})">✖</button></td>`;
+     list.appendChild(tr);
+   });
+ }
+ function stageLabel(s){return s==='todo'?'Need to Learn':s==='doing'?'Currently Learning':'Learned';}
+ function move(i){
+   const order=['todo','doing','done'];
+   const idx=order.indexOf(items[i].stage);
+   items[i].stage=order[(idx+1)%order.length];
+   save();render();
+ }
+ function del(i){items.splice(i,1);save();render();}
+ document.getElementById('addBtn').onclick=()=>{
+   const topic=document.getElementById('topic').value.trim();
+   const stage=document.getElementById('stage').value;
+   const effort=document.getElementById('effort').value;
+   if(!topic)return;
+   items.push({topic,stage,effort});
+   document.getElementById('topic').value='';
+   document.getElementById('effort').value='';
+   save();render();
+ };
+ render();
+</script>
+</body>
+</html>
